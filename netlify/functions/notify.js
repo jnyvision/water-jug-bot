@@ -14,13 +14,10 @@ export default async (req, context) => {
     let message = '💧 Water jug needs refilling!'
     
     if (req.body) {
-      try {
-        const body = JSON.parse(req.body)
-        if (body.message && body.message.trim()) {
-          message = body.message
-        }
-      } catch (e) {
-        // use default message if parsing fails
+      const bodyStr = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
+      const body = JSON.parse(bodyStr)
+      if (body.message && body.message.trim()) {
+        message = body.message.trim()
       }
     }
 
@@ -31,8 +28,7 @@ export default async (req, context) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: TELEGRAM_CHAT_ID,
-          text: message,
-          parse_mode: 'HTML'
+          text: message
         })
       }
     )
