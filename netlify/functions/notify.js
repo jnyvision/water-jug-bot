@@ -13,12 +13,13 @@ export default async (req, context) => {
   try {
     let message = '💧 Water jug needs refilling!'
     
-    if (req.body) {
-      const bodyStr = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
-      const body = JSON.parse(bodyStr)
+    try {
+      const body = JSON.parse(req.body || '{}')
       if (body.message && body.message.trim()) {
         message = body.message.trim()
       }
+    } catch (e) {
+      console.log('Could not parse body, using default')
     }
 
     const response = await fetch(
