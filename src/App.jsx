@@ -10,7 +10,9 @@ export default function App() {
     setLoading(true)
     
     try {
-      const message = customMessage.trim() || '💧 Water jug needs refilling!'
+      const message = customMessage.trim()
+  ? `💧 Water jug: ${customMessage.trim()}`
+  : '💧 Water jug needs refilling!'
       
       const response = await fetch('/.netlify/functions/notify', {
         method: 'POST',
@@ -37,7 +39,7 @@ export default function App() {
         
         <input
           type="text"
-          placeholder="Optional message..."
+          placeholder="Add a note (optional)"
           value={customMessage}
           onChange={(e) => setCustomMessage(e.target.value)}
           className="message-input"
