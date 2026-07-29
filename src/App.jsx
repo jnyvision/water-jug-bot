@@ -10,7 +10,7 @@ export default function App() {
     setLoading(true)
     
     try {
-      const message = customMessage.trim() || 'Water jug needs refilling!'
+      const message = customMessage.trim() || '💧 Water jug needs refilling!'
       
       const response = await fetch('/.netlify/functions/notify', {
         method: 'POST',
