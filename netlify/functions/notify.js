@@ -1,4 +1,4 @@
-export default async (req, context) => {
+export default async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 })
   }
@@ -10,15 +10,18 @@ export default async (req, context) => {
     return new Response('Missing Telegram credentials', { status: 500 })
   }
 
-  try {
-    let message = '💧 Water jug needs refilling!'
-    
-    // Handle both string and object body
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
-    if (body?.message?.trim()) {
-      message = body.message.trim()
-    }
+  let message = '💧 Water jug needs refilling!'
 
+  try {
+    const data = await req.json()
+    if (typeof data?.message === 'string' && data.message.trim()) {
+      message = data.message.trim()
+    }
+  } catch (e) {
+    console.log('No JSON body, using default')
+  }
+
+  try {
     const response = await fetch(
       `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`,
       {
@@ -32,10 +35,11 @@ export default async (req, context) => {
     )
 
     if (!response.ok) {
-      throw new Error(`Telegram error: ${response.status}`)
+      const detail = await response.text()
+      throw new Error(`Telegram ${response.status}: ${detail}`)
     }
 
-    return new Response(JSON.stringify({ success: true }), {
+    return new Response(JSON.stringify({ success: true, sent: message }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     })
