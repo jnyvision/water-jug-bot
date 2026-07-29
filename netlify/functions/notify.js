@@ -13,13 +13,10 @@ export default async (req, context) => {
   try {
     let message = '💧 Water jug needs refilling!'
     
-    try {
-      const body = JSON.parse(req.body || '{}')
-      if (body.message && body.message.trim()) {
-        message = body.message.trim()
-      }
-    } catch (e) {
-      console.log('Could not parse body, using default')
+    // Handle both string and object body
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
+    if (body?.message?.trim()) {
+      message = body.message.trim()
     }
 
     const response = await fetch(
@@ -35,7 +32,7 @@ export default async (req, context) => {
     )
 
     if (!response.ok) {
-      throw new Error(`Telegram API error: ${response.status}`)
+      throw new Error(`Telegram error: ${response.status}`)
     }
 
     return new Response(JSON.stringify({ success: true }), {
@@ -43,10 +40,7 @@ export default async (req, context) => {
       headers: { 'Content-Type': 'application/json' }
     })
   } catch (error) {
-    console.error('Notify error:', error)
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    })
+    console.error('Error:', error.message)
+    return new Response(JSON.stringify({ error: error.message }), { status: 500 })
   }
 }
