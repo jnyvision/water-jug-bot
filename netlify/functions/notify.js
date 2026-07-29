@@ -11,8 +11,18 @@ export default async (req, context) => {
   }
 
   try {
-    const body = await req.json()
-    const message = body.message || '💧 Water jug needs refilling!'
+    let message = '💧 Water jug needs refilling!'
+    
+    if (req.body) {
+      try {
+        const body = JSON.parse(req.body)
+        if (body.message && body.message.trim()) {
+          message = body.message
+        }
+      } catch (e) {
+        // use default message if parsing fails
+      }
+    }
 
     const response = await fetch(
       `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`,
